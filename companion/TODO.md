@@ -1,0 +1,2 @@
+- Get Memories and load in initial call.
+- Set Last Seen
