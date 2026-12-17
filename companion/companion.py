@@ -43,13 +43,25 @@ while True: #At each iteration the last message should be a system message.
     last_message = messages[-1]
     if last_message["role"] != "system" and last_message["role"] != "assistant":
         raise ValueError("Last message must be a system or assistant message.")
-    user_input = input("You (commands: /prompt, exit, quit): ")
+    user_input = input("You (commands: /prompt, /forget, exit, quit): ")
 
     if (user_input.lower() in ["exit", "quit"]):
         break
     if user_input.strip().lower() == "/prompt":
         print("Current prompt:")
         print(messages[0]["content"])
+        continue
+    if user_input.strip().lower() == "/forget":
+        db.forget()
+        current_prompt = prompt_builder.PromptBuilder(
+            db,
+            datetime.now(),
+            db.get_elapsed_time(),
+            "",
+            "",
+        ).build_prompt()
+        messages = [{"role": "system", "content": current_prompt}]
+        print("Conversations, memories, and journals cleared.")
         continue
     db.save_message(session_id, "user", user_input)
 
@@ -61,7 +73,7 @@ while True: #At each iteration the last message should be a system message.
     content=response["message"]["content"]
     role=response["message"]["role"]
     messages.append({"role": role, "content": response["message"]["content"]})
-    print(f"{role.capitalize()}: {content}")
+    print(f"\033[32m{role.capitalize()}: {content}\033[0m")
     db.save_message(session_id, role, content)
     #memory_manager.extract_memories(session_id)
 
@@ -69,8 +81,9 @@ while True: #At each iteration the last message should be a system message.
 #     #Trigger memory extraction
 #     #Close the session
 db.end_session(session_id)
-memory_manager = MemoryManager(db)
-memories = memory_manager.extract_and_store_memories(session_id)
+if db.get_messages(session_id):
+    memory_manager = MemoryManager(db)
+    memories = memory_manager.extract_and_store_memories(session_id)
 
 # End of chat loop
 # Session ended

@@ -1,0 +1,1 @@
+{"name":"companyagent-tenant-management","private":true,"type":"module","scripts":{"dev":"vite --port 5174","build":"vite build"},"devDependencies":{"@sveltejs/vite-plugin-svelte":"latest","svelte":"latest","vite":"latest"}}

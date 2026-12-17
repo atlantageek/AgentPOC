@@ -126,6 +126,12 @@ class Database:
         )
         self.conn.commit()
 
+    def forget(self):
+        with self.conn:
+            self.conn.execute("DELETE FROM conversations")
+            self.conn.execute("DELETE FROM memories")
+            self.conn.execute("DELETE FROM journals")
+
     def get_messages(self, session_id):
         rows = self.conn.execute(
             """

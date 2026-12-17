@@ -18,6 +18,9 @@ Only include relevant memories from the session:
 - Key decisions made
 - Any other relevant context
 
+Assistant messages are included for context. Do not treat assistant-generated
+statements as facts about the user unless the user confirms them.
+
 High value words or phrases:
 - favorite
 - important
@@ -43,7 +46,7 @@ Conversation:
         """}]
         messages=self.db.get_messages(session_id)
         for msg in messages:
-            if msg["role"] in ["user"]:
+            if msg["role"] in ["user", "assistant"]:
                 extraction_instructions.append(msg)
         
         print("Extraction instructions:\n\n\n")
